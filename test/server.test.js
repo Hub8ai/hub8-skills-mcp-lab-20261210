@@ -117,3 +117,23 @@ test('GET /skills/:id returns JSON 404 for an unknown ID', async () => {
   assert.match(response.headers.get('content-type'), /application\/json/);
   assert.deepEqual(await response.json(), { error: 'Skill not found' });
 });
+
+test('GET /skills/:id/versions returns the registered versions', async () => {
+  const response = await fetch(`${baseUrl}/skills/summarize/versions`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /application\/json/);
+  assert.deepEqual(await response.json(), [skills[0].version]);
+});
+
+test('GET /skills/:id/versions decodes an encoded slash in the ID', async () => {
+  const response = await fetch(`${baseUrl}/skills/${encodeURIComponent('slash/id')}/versions`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), [skills[1].version]);
+});
+
+test('GET /skills/:id/versions returns JSON 404 for an unknown ID', async () => {
+  const response = await fetch(`${baseUrl}/skills/missing/versions`);
+  assert.equal(response.status, 404);
+  assert.match(response.headers.get('content-type'), /application\/json/);
+  assert.deepEqual(await response.json(), { error: 'Skill not found' });
+});

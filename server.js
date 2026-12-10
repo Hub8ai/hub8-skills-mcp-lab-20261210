@@ -31,6 +31,31 @@ function createServer(skills = defaultSkills) {
       return sendJson(response, 200, skills);
     }
 
+
+    if (
+      request.method === 'GET' &&
+      requestPath.startsWith('/skills/') &&
+      requestPath.endsWith('/versions')
+    ) {
+      const encodedId = requestPath.slice('/skills/'.length, -'/versions'.length);
+      if (!encodedId || encodedId.includes('/')) {
+        return sendJson(response, 404, { error: 'Skill not found' });
+      }
+
+      let id;
+      try {
+        id = decodeURIComponent(encodedId);
+      } catch {
+        return sendJson(response, 400, { error: 'Invalid skill ID' });
+      }
+
+      const skill = skills.find((item) => item.id === id);
+      if (!skill) {
+        return sendJson(response, 404, { error: 'Skill not found' });
+      }
+      return sendJson(response, 200, [skill.version]);
+    }
+
     if (request.method === 'GET' && requestPath.startsWith('/skills/')) {
       const encodedId = requestPath.slice('/skills/'.length);
       if (!encodedId || encodedId.includes('/')) {
