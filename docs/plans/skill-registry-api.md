@@ -142,3 +142,12 @@ components:
 - [ ] **Step 2: Run `npm test` and verify the search tests fail before the route is implemented.**
 - [ ] **Step 3: Implement search** over `name`, `description`, and `tags`, trimming and lowercasing the query and candidate strings; route `/skills/search` before the dynamic ID route.
 - [ ] **Step 4: Run `npm test` and verify all API tests pass.**
+
+
+## External notes
+
+- Parse `req.url` with WHATWG `URL` against a fixed trusted base, rather than trusting the incoming `Host` header as the origin. [Node.js URL API](https://nodejs.org/api/url.html#url_url_strings_and_url_objects)
+- Match routes against `URL.pathname` and read query parameters separately via `URL.searchParams`; this avoids accidentally including a query string in route matching. [Node.js URL API](https://nodejs.org/api/url.html#class-url)
+- Define a policy for encoded slashes. Splitting the encoded pathname before decoding segments avoids `%2F` silently changing segment boundaries. [WHATWG URL Standard, path state](https://url.spec.whatwg.org/#path-state)
+- Account for literal and percent-encoded dot segments: WHATWG URL parsing normalizes dot segments, so parsing can change an ID containing `.` or `..` before route matching. [WHATWG URL Standard, path state](https://url.spec.whatwg.org/#path-state)
+- Catch `URIError` when decoding segments with `decodeURIComponent()` and reject malformed percent escapes as a client error. [MDN: `decodeURIComponent()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/decodeURIComponent)
